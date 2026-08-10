@@ -361,7 +361,7 @@ void fsemu_video_post_frame(fsemu_video_frame_t *frame)
 
     g_async_queue_lock(fsemu_video_frame_queue);
 
-    // Allow frames to pass through every 10 ms and when queue is not too long
+    // Allow frames to pass through every 8 ms and when queue is not too long
     int length = g_async_queue_length_unlocked(fsemu_video_frame_queue);
     int allow_pass = 0;
     {
@@ -384,7 +384,7 @@ void fsemu_video_post_frame(fsemu_video_frame_t *frame)
         return;
     }
     if (length >= 2) {
-        printf("Warning: render engine probably too slow\n");
+        //printf("Warning: render engine probably too slow\n");
         fsemu_video_finalize_and_free_frame(frame);
         g_async_queue_unlock(fsemu_video_frame_queue);
         return;
@@ -420,7 +420,7 @@ void fsemu_video_post_frame(fsemu_video_frame_t *frame)
         // Also this code does frame skipping
         int from = MAX(last_skipped_frame, fsemu_video.last_retrieved_frame + 1);
         for (int i = from; i < frame->number; i++) {
-            printf("SKIPPED FRAME %d\n", i);
+            //printf("SKIPPED FRAME %d\n", i);
             last_skipped_frame = i;
             FSEMU_FRAMEINFO(i).render_skipped = true;
         }

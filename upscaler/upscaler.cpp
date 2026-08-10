@@ -99,6 +99,7 @@ bool load_model(const char* model_path) {
     // New MiGraphX EP usage
     OrtMIGraphXProviderOptions migraphx_options{};
     migraphx_options.device_id = 0; // Use device 0
+    migraphx_options.migraphx_fp16_enable = 0; // Enable FP16 if supported by the model and hardware
     g_session_options->AppendExecutionProvider_MIGraphX(migraphx_options);
     printf("ONNX Runtime session options configured with MIGraphX EP (device 0).\n");
 #endif
@@ -212,14 +213,14 @@ void run_inference(const uint8_t* rgba, uint8_t* output_rgba, int limit_x, int l
     // Clear previous bindings (Line 243)
     ORT_CHECK_VOID(g_io_binding->ClearBoundInputs());
     ORT_CHECK_VOID(g_io_binding->ClearBoundOutputs());
-    
+
     // Memory allocator on CPU (assuming rgba and output_rgba are on CPU)
     Ort::MemoryInfo mem_info = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
 
-    // Shape array for ONNX tensor in WHC-like format: {1, Width, Height, Channels}
+    // Shape array for ONNX tensor in WHC-like format: {1, Height, Width, Channels}
     // This reflects the direct RGBA chunky format from the emulator.
     constexpr std::array<int64_t, 4> shape = {1, kInputHeight, kInputWidth, 4};
-    size_t data_size_bytes = (size_t)kInputHeight * kInputWidth * 4; // 4 bytes per pixel
+    size_t data_size_bytes = (size_t)kInputWidth * kInputHeight * 4; // 4 bytes per pixel
 
     // Create input tensor directly from the rgba buffer using the HWC-like shape
     Ort::Value input_tensor = Ort::Value::CreateTensor<uint8_t>(mem_info, const_cast<uint8_t*>(rgba), data_size_bytes, shape.data(), shape.size());

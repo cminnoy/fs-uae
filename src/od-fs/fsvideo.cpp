@@ -2499,7 +2499,7 @@ bool uae_fsvideo_renderframe(int monid, int mode, bool immediate)
 		// frame->limits.w = 692;
 		// frame->limits.h = 540;
 
-       	        dump_frame_to_disk_conditionally(frame->buffer, frame->width, frame->height, g_amiga_video_bpp, g_amiga_video_format);
+       	dump_frame_to_disk_conditionally(frame->buffer, frame->width, frame->height, g_amiga_video_bpp, g_amiga_video_format);
 
 		// fsemu_video_post_partial_frame(avidinfo->);
 		fsemu_video_post_frame(frame);

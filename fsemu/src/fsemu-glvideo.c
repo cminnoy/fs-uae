@@ -1435,9 +1435,9 @@ void fsemu_glvideo_init_gl_state(void)
                      fsemu_glvideo.type,
                      data);
         fsemu_opengl_log_error_maybe();
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); //GL_LINEAR); // NEAREST GIVES BETTER RESULT FOR TEXT READING
         fsemu_opengl_log_error_maybe();
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); //GL_LINEAR);
         fsemu_opengl_log_error_maybe();
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         fsemu_opengl_log_error_maybe();
