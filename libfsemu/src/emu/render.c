@@ -39,6 +39,7 @@
 #include "video.h"
 #include "video_buffer.h"
 #include "xml_shader.h"
+#include "upscaler.h"
 
 #ifdef USE_OPENGL
 #include <fs/ml/opengl.h>
@@ -458,11 +459,20 @@ static int update_texture(void)
     }
     last_seq_no = buffer->seq;
 
-    is_new_frame = 1;
-
     int width = buffer->width;
     int height = buffer->height;
     int bpp = buffer->bpp;
+
+    // AI Upscaling
+    static uint8_t local_buffer[752 * 576 * 4];
+    static bool do_inference = true;
+    static int counter = 0;
+    if (is_new_frame && ai_upscale_on()) {
+        run_inference(frame, local_buffer, 0, 0, width, height);
+        frame = local_buffer;
+    }
+    ++counter;
+    if (counter > 200) { do_inference = !do_inference; counter = 0; allow_ai_upscale(do_inference); }
 
     // check for cropping before screenshot, so we can also save cropped
     // screenshot

@@ -39,6 +39,8 @@
 #endif
 #include <fs/emu/hacks.h>
 
+#include "upscaler.h"
+
 #ifdef LINUX
 #include "../../gamemode/lib/gamemode_client.h"
 #endif
@@ -1421,6 +1423,14 @@ int main(int argc, char *argv[])
         }
     }
 
+    // Load AI upscale model. First time can be very slow, as MiGraphX compiles to model and stores it in cache.
+    load_model("upscaler/model.onnx");
+    // Do one inference round here, to setup the model and warm up the GPU. The first round always takes way longer than all the rest.
+    {
+        static uint8_t local_buffer[752 * 576 * 4];
+        run_inference(local_buffer, local_buffer, 0, 0, 752, 576);
+    }
+
     fs_emu_run(main_function);
     fs_log("fs-uae shutting down, fs_emu_run returned\n");
     if (g_rmdir(fs_uae_state_dir()) == 0) {
@@ -1433,6 +1443,7 @@ int main(int argc, char *argv[])
     }
     fs_log("end of main function\n");
     cleanup_old_files();
+    cleanup_model();
 
 #ifdef WITH_CEF
     cef_destroy();
