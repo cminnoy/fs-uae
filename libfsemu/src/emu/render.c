@@ -613,6 +613,8 @@ static int update_texture(void)
 
     if (filter) {
         if (is_new_frame) {
+            void * original = buffer->data; // Temporary store original buffer pointer; so scanline filter is used on upscaled buffer, not original buffer.
+            buffer->data = frame;
             if (g_scanline_buffer_width != buffer->width ||
                     g_scanline_buffer_height != buffer->height) {
                 if (g_scanline_buffer) {
@@ -629,8 +631,9 @@ static int update_texture(void)
             } else {
                 fs_emu_2xcolor_filter(g_scanline_buffer, buffer,
                         upload_x, upload_y, upload_w, upload_h,
-                        g_fs_emu_scanlines_dark, g_fs_emu_scanlines_light);                
+                        g_fs_emu_scanlines_dark, g_fs_emu_scanlines_light);
             }
+            buffer->data = original;
         }
         if (g_scanline_buffer) {
             frame = g_scanline_buffer;
